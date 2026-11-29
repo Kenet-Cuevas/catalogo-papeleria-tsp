@@ -6,7 +6,7 @@ JLCA solicitó registrar la gestión de cuenta como extensión de T04/P08. La nu
 
 El tablero académico registra el nuevo ID T15 con el prompt P20. La referencia histórica al ID técnico T15 corresponde a T13/P15, validación de PostgreSQL y concurrencia. P13 conserva el alcance de administración de productos. [Tablero académico](../../Seguimiento_Tareas_TSP_ampliado.csv).
 
-**Control documental.** Se comprobó que el CSV conserva sus 13 columnas y las 14 filas anteriores, y que T15/P20 aparece una sola vez. `git diff --check` valida el cambio. Este registro de planificación no requiere ejecutar pruebas de la aplicación. El issue de GitLab queda pendiente de alta.
+**Control documental.** Se comprobó que el CSV conserva sus 13 columnas y las 14 filas anteriores, y que T15/P20 aparece una sola vez. `git diff --check` valida el cambio. Este registro de planificación no requiere ejecutar pruebas de la aplicación. El issue de GitLab se registró y vinculó al tablero. [GitLab #15](https://gitlab.com/javiercruz0922/ecomerce/-/work_items/15).
 
 **Corte del 22/11/2026.** Los PR #1 a #7 están integrados en `main`. GitHub y GitLab se verificaron en `00af441afb89df5b4322c4db66e5c15cc1e97722`. Antes del push, GitLab estaba 19 commits por detrás y tenía cero commits exclusivos. Se sincronizó por fast-forward. Después, `composer test` pasó en SQLite en memoria con **57 pruebas, 1.238 aserciones y salida 0**. [GitHub](https://github.com/JavierCruz0922/Ecomerce/tree/main) · [GitLab](https://gitlab.com/javiercruz0922/ecomerce/-/tree/main) · [Resumen de sincronización](https://gitlab.com/javiercruz0922/ecomerce/-/wikis/home).
 
