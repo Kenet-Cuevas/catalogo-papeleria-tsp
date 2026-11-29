@@ -24,9 +24,26 @@ class StoreNavigationTest extends TestCase
             ->assertSeeHtml('href="'.route('demo.livewire').'"')
             ->assertSeeInOrder([route('home'), 'aria-current="page"', 'Inicio'], false)
             ->assertDontSee('Carrito')
-            ->assertDontSee('Iniciar sesión')
+            ->assertSeeHtml('href="'.route('login').'"')
+            ->assertSeeHtml('href="'.route('register').'"')
+            ->assertDontSee('Cerrar sesión')
             ->assertDontSee('Mis pedidos')
             ->assertDontSee('Administración');
+    }
+
+    public function test_authentication_pages_are_reachable_and_mark_the_correct_navigation_link_active(): void
+    {
+        foreach (['login' => 'Iniciar sesión', 'register' => 'Crear cuenta'] as $route => $label) {
+            $this->get(route('home'))
+                ->assertOk()
+                ->assertSeeHtml('href="'.route($route).'"');
+
+            $this->get(route($route))
+                ->assertOk()
+                ->assertSeeInOrder([route($route), 'aria-current="page"', $label], false)
+                ->assertSeeHtml('action="'.route($route.'.store').'"')
+                ->assertSeeHtml('name="_token"');
+        }
     }
 
     public function test_catalog_and_detail_link_back_and_mark_the_catalog_active(): void

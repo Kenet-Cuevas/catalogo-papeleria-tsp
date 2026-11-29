@@ -4,6 +4,10 @@
     if (app()->environment(['local', 'testing'])) {
         $links['demo.livewire'] = 'Demo Livewire';
     }
+    if (auth()->guest()) {
+        $links['login'] = 'Iniciar sesión';
+        $links['register'] = 'Crear cuenta';
+    }
 @endphp
 
 <header class="border-b border-paper-line bg-paper">
@@ -26,6 +30,12 @@
                     {{ $label }}
                 </a>
             @endforeach
+            @auth
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-ink hover:bg-paper-shade">Cerrar sesión</button>
+                </form>
+            @endauth
         </nav>
     </div>
 </header>
