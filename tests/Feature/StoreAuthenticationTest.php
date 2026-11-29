@@ -12,7 +12,7 @@ class StoreAuthenticationTest extends TestCase
 {
     public function test_a_visitor_can_register_and_starts_a_new_session(): void
     {
-        $this->migrateIsolatedSqlite();
+        $this->migrateIsolatedTestDatabase();
         $this->get(route('register'))->assertOk();
 
         $sessionId = session()->getId();
@@ -38,7 +38,7 @@ class StoreAuthenticationTest extends TestCase
 
     public function test_registration_rejects_invalid_and_duplicate_credentials(): void
     {
-        $this->migrateIsolatedSqlite();
+        $this->migrateIsolatedTestDatabase();
         $existingUser = User::factory()->create();
         $password = Str::random(24);
         $form = [
@@ -68,7 +68,7 @@ class StoreAuthenticationTest extends TestCase
 
     public function test_user_can_sign_in_with_valid_credentials_and_regenerates_the_session(): void
     {
-        $this->migrateIsolatedSqlite();
+        $this->migrateIsolatedTestDatabase();
         $password = Str::random(24);
         $user = User::factory()->create(['password' => $password]);
         $this->get(route('login'))->assertOk();
@@ -93,7 +93,7 @@ class StoreAuthenticationTest extends TestCase
 
     public function test_guest_can_browse_the_catalog_and_continue_to_a_protected_route_after_login(): void
     {
-        $this->migrateIsolatedSqlite();
+        $this->migrateIsolatedTestDatabase();
         $password = Str::random(24);
         $user = User::factory()->create(['password' => $password]);
 
@@ -116,7 +116,7 @@ class StoreAuthenticationTest extends TestCase
 
     public function test_invalid_credentials_leave_the_visitor_signed_out(): void
     {
-        $this->migrateIsolatedSqlite();
+        $this->migrateIsolatedTestDatabase();
         $user = User::factory()->create(['password' => Str::random(24)]);
 
         foreach ([$user->email, 'desconocido@example.test'] as $email) {
@@ -134,7 +134,7 @@ class StoreAuthenticationTest extends TestCase
 
     public function test_passwords_are_checked_without_bcrypt_truncation(): void
     {
-        $this->migrateIsolatedSqlite();
+        $this->migrateIsolatedTestDatabase();
         $password = Str::random(72);
         $user = User::factory()->create(['password' => $password]);
 
@@ -162,7 +162,7 @@ class StoreAuthenticationTest extends TestCase
 
     public function test_repeated_login_attempts_are_rate_limited(): void
     {
-        $this->migrateIsolatedSqlite();
+        $this->migrateIsolatedTestDatabase();
         $credentials = ['email' => 'desconocido@example.test', 'password' => Str::random(24)];
 
         for ($attempt = 0; $attempt < 10; $attempt++) {
@@ -175,7 +175,7 @@ class StoreAuthenticationTest extends TestCase
 
     public function test_logout_invalidates_the_session_and_regenerates_the_csrf_token(): void
     {
-        $this->migrateIsolatedSqlite();
+        $this->migrateIsolatedTestDatabase();
         $this->actingAs(User::factory()->create());
         $this->withSession(['session-marker' => 'authenticated']);
         $sessionId = session()->getId();
@@ -192,7 +192,7 @@ class StoreAuthenticationTest extends TestCase
 
     public function test_authentication_posts_require_csrf_protection(): void
     {
-        $this->migrateIsolatedSqlite();
+        $this->migrateIsolatedTestDatabase();
         // Laravel bypasses CSRF checks in the testing environment.
         $this->app->instance('env', 'production');
 
