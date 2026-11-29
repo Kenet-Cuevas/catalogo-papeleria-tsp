@@ -83,7 +83,12 @@ class StoreAuthenticationTest extends TestCase
         $this->assertNotSame($token, session()->token());
         $this->get(route('login'))->assertRedirect(route('home'));
         $this->get(route('register'))->assertRedirect(route('home'));
-        $this->get(route('home'))->assertSee('Cerrar sesión')->assertDontSee('Iniciar sesión')->assertDontSee('Crear cuenta');
+        $this->get(route('home'))
+            ->assertSeeHtml('<details')
+            ->assertSeeInOrder(['<summary', e($user->name), '</summary>', route('logout'), 'Cerrar sesión'], false)
+            ->assertSeeHtml('name="_token"')
+            ->assertDontSee('Iniciar sesión')
+            ->assertDontSee('Crear cuenta');
     }
 
     public function test_guest_can_browse_the_catalog_and_continue_to_a_protected_route_after_login(): void

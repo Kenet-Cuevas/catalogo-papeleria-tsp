@@ -17,7 +17,7 @@
 }
 
 @layer base {
-    :is(a, button, input, select):focus-visible {
+    :is(a, button, input, select, summary):focus-visible {
         outline: 2px solid #9a4b26;
         outline-offset: 3px;
     }

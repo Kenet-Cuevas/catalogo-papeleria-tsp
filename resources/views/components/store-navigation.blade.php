@@ -31,10 +31,16 @@
                 </a>
             @endforeach
             @auth
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-ink hover:bg-paper-shade">Cerrar sesión</button>
-                </form>
+                <details class="relative min-w-0">
+                    <summary aria-label="Cuenta de {{ auth()->user()->name }}" class="flex min-h-11 max-w-56 cursor-pointer list-none items-center gap-2 rounded-lg px-3 text-sm font-semibold text-ink hover:bg-paper-shade">
+                        <span class="truncate">{{ auth()->user()->name }}</span>
+                        <span aria-hidden="true" class="shrink-0">▾</span>
+                    </summary>
+                    <form method="POST" action="{{ route('logout') }}" class="mt-1 rounded-lg border border-paper-line bg-paper p-1 sm:absolute sm:top-full sm:right-0 sm:z-10 sm:w-44">
+                        @csrf
+                        <button type="submit" class="flex min-h-11 w-full items-center rounded-md px-3 text-left text-sm font-semibold text-ink hover:bg-paper-shade">Cerrar sesión</button>
+                    </form>
+                </details>
             @endauth
         </nav>
     </div>
