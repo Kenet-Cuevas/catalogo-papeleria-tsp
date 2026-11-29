@@ -1,5 +1,13 @@
 # Avances por PR del catálogo KICF
 
+## 29/11/2026 · Alta de T15/P20
+
+JLCA solicitó registrar la gestión de cuenta como extensión de T04/P08. La nueva tarea cubre editar el nombre y correo propios, cambiar la contraseña mediante comprobación de la actual y acceder a esas acciones desde el menú de cuenta. Depende de la integración de P08. JLCA figura como responsable y quedan por acordar las horas estimadas y la semana. [Issue de GitHub](https://github.com/JavierCruz0922/Ecomerce/issues/10) · [PR de P08](https://github.com/JavierCruz0922/Ecomerce/pull/9).
+
+El tablero académico registra el nuevo ID T15 con el prompt P20. La referencia histórica al ID técnico T15 corresponde a T13/P15, validación de PostgreSQL y concurrencia. P13 conserva el alcance de administración de productos. [Tablero académico](../../Seguimiento_Tareas_TSP_ampliado.csv).
+
+**Control documental.** Se comprobó que el CSV conserva sus 13 columnas y las 14 filas anteriores, y que T15/P20 aparece una sola vez. `git diff --check` valida el cambio. Este registro de planificación no requiere ejecutar pruebas de la aplicación. El issue de GitLab queda pendiente de alta.
+
 **Corte del 22/11/2026.** Los PR #1 a #7 están integrados en `main`. GitHub y GitLab se verificaron en `00af441afb89df5b4322c4db66e5c15cc1e97722`. Antes del push, GitLab estaba 19 commits por detrás y tenía cero commits exclusivos. Se sincronizó por fast-forward. Después, `composer test` pasó en SQLite en memoria con **57 pruebas, 1.238 aserciones y salida 0**. [GitHub](https://github.com/JavierCruz0922/Ecomerce/tree/main) · [GitLab](https://gitlab.com/javiercruz0922/ecomerce/-/tree/main) · [Resumen de sincronización](https://gitlab.com/javiercruz0922/ecomerce/-/wikis/home).
 
 ## PR #1 · T02/P06 · Esquema de catálogo y pedidos
