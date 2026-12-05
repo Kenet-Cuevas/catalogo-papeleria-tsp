@@ -1,11 +1,21 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('home');
 })->name('home');
+
+Route::middleware('guest')->group(function () {
+    Route::view('/registro', 'auth.register')->name('register');
+    Route::post('/registro', [AuthController::class, 'register'])->name('register.store');
+    Route::view('/iniciar-sesion', 'auth.login')->name('login');
+    Route::post('/iniciar-sesion', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.store');
+});
+
+Route::post('/cerrar-sesion', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::view('/catalogo', 'catalog.index')->name('catalog.index');
 Route::view('/creditos-imagenes', 'catalog.image-credits')->name('images.credits');

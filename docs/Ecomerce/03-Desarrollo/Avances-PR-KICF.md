@@ -54,6 +54,13 @@ Integrado en `00af441`. Añade coincidencia exacta y parcial por nombre o SKU y 
 - **Validación.** En el escenario de prueba, la búsqueda exacta por nombre o SKU y los filtros combinados debían devolver PAP007. `ProductCatalogTest` pasó con 10 pruebas y 124 aserciones. La regresión pasó con 57 pruebas y 1.238 aserciones. La revisión final registró 13 de 13 casos límite en SQLite y 47 controles aprobados en Edge. Una validación previa reprodujo la búsqueda y los filtros en PostgreSQL 18 temporal.
 - **Seguimiento.** Se mantienen las mejoras de persistencia de filtros al volver del detalle, búsqueda sin distinción de tildes y optimización de imágenes. [PR #7](https://github.com/JavierCruz0922/Ecomerce/pull/7) · [Validación final](https://github.com/JavierCruz0922/Ecomerce/pull/7#issuecomment-7081063936) · [Bitácora T06/P10](../../catalogo/T06-P10.md).
 
+## PR #9 · T04/P08 · Autenticación en PostgreSQL
+
+**29/11/2026 · Responsable: JLCA.** Se agregó un ejecutor PHPUnit específico para que las pruebas de creación de usuario, autenticación y navegación usen la conexión PostgreSQL `kicf_development` configurada localmente, sin exponer credenciales ni tocar tablas compartidas. El ejecutor crea un esquema temporal exclusivo, pasa su nombre como `search_path` y elimina solo ese esquema al terminar. La configuración SQLite de la suite general se conserva como regresión complementaria.
+
+- **Validación.** `php tests/run-postgres-tests.php` pasó con 16 pruebas, 653 aserciones y código de salida 0 en PostgreSQL 18.6. Se verificó la limpieza del esquema temporal. Pint y `composer validate --no-check-publish` pasaron. La suite SQLite completa no se ejecutó en esta actualización.
+- **Incidencia.** La traza reportada para `POST /registro` mostraba `sqlite :memory:` sin tabla `users`; la conexión efectiva local comprobada apunta a PostgreSQL y contiene la tabla. El procedimiento, las salvaguardas y el diagnóstico están en el [plan de pruebas](../../PLAN_PRUEBAS.md#ejecutar-pruebas-de-t04p08-en-postgresql) y [registro de incidencias](../06-Errores/Incidencias-KICF.md#registro-de-usuario-sin-tabla-users-en-sqlite-en-memoria). [PR #9](https://github.com/JavierCruz0922/Ecomerce/pull/9).
+
 ## Seguimiento TSP
 
 - [ ] **Revisión cruzada humana de los PR #1 a #7.** GitHub muestra los siete PR integrados y cero revisiones formales registradas al corte. Los enlaces de cada sección recogen la evidencia técnica. Queda pendiente registrar el alcance, la fecha, el SHA, la decisión y el enlace de la revisión del segundo integrante.

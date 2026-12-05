@@ -1,5 +1,13 @@
 # Incidencias del catálogo KICF
 
+## Registro de usuario sin tabla `users` en SQLite en memoria
+
+**Diagnóstico, 29/11/2026.** La petición `POST /registro` devolvió `no such table: users` durante la regla `unique` del correo. La traza confirma que ese proceso usaba SQLite `:memory:`; la conexión PostgreSQL configurada localmente apunta a `kicf_development` y contiene la tabla `users`. Una base SQLite en memoria de otro proceso no conserva las migraciones, por lo que ejecutar `migrate` en una terminal separada no corrige esa instancia. El checkout inspeccionado tampoco contenía la ruta de autenticación, así que la traza procedía de otro proceso o checkout y no permitía atribuir el fallo a una migración ausente de PostgreSQL.
+
+Para validar T04/P08, el PR #9 incorpora `tests/run-postgres-tests.php` y `phpunit.pgsql.xml`. El ejecutor toma la conexión de `.env`, exige PostgreSQL `kicf_development`, crea un esquema temporal aislado, ejecuta las pruebas de persistencia, autenticación y navegación, y elimina el esquema al finalizar. Las pruebas no migran ni modifican `public`. Para el servidor manual, detener y reiniciar el proceso desde el checkout de autenticación y comprobar antes de abrir el registro que la conexión efectiva es `pgsql/kicf_development`.
+
+La suite PostgreSQL enfocada pasó con 16 pruebas y 653 aserciones; el procedimiento y sus límites están en el [plan de pruebas](../../PLAN_PRUEBAS.md#ejecutar-pruebas-de-t04p08-en-postgresql). No se publicaron credenciales. Responsable: JLCA.
+
 ## PHPUnit en un clon sin clave de aplicación
 
 En el primer SHA del PR #2, la prueba HTTP de Inicio fallaba en una copia limpia sin `.env` ni `APP_KEY` heredada. El commit `1dc5883` añadió a `phpunit.xml` una clave pública exclusiva de pruebas compatible con AES-256. Al repetir en SQLite en memoria, pasaron 26 pruebas y 271 aserciones con salida 0. [Reproducción y corrección](https://github.com/JavierCruz0922/Ecomerce/pull/2).
