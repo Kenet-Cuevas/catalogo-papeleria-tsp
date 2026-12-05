@@ -19,7 +19,7 @@ class CustomUserTest extends TestCase
         $this->assertTrue($name !== '' && mb_strlen($name) <= 255, 'Provide a test name of 1 to 255 characters.');
         $this->assertTrue(strlen($email) <= 255 && filter_var($email, FILTER_VALIDATE_EMAIL) !== false, 'Provide a valid synthetic email.');
 
-        $this->migrateIsolatedSqlite();
+        $this->migrateIsolatedTestDatabase();
 
         $password = bin2hex(random_bytes(24));
         $this->assertDatabaseMissing('users', ['email' => $email]);

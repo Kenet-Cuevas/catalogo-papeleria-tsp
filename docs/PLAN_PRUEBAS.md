@@ -2,7 +2,7 @@
 
 Este plan reúne los controles de regresión y la matriz de aceptación del catálogo. Registra el resultado de cada ejecución en el PR correspondiente. Los [avances por PR](Ecomerce/03-Desarrollo/Avances-PR-KICF.md) enlazan las evidencias de los PR #1 a #7 y la regresión posterior a la sincronización de `main`.
 
-Antes de ejecutar pruebas, inspecciona phpunit.xml, la clase TestCase, los proveedores de la aplicación y las variables y caché de configuración que puedan modificar la conexión. Comprueba la conexión efectiva sin imprimir valores sensibles. Usa SQLite en memoria o temporal para pruebas locales y una base PostgreSQL exclusiva de pruebas para T15. No ejecutes migraciones destructivas. Dirige cachés, compilación y registros a ubicaciones aisladas cuando la comprobación sea de solo lectura.
+Antes de ejecutar pruebas, inspecciona las configuraciones PHPUnit, la clase TestCase, los proveedores de la aplicación y las variables y caché que puedan modificar la conexión. Comprueba la conexión efectiva sin imprimir valores sensibles. Para T04/P08 ejecuta la suite dirigida en PostgreSQL `kicf_development` con `tests/run-postgres-tests.php`; SQLite en memoria es una comprobación complementaria y no sustituye la evidencia PostgreSQL. El ejecutor crea y elimina un esquema temporal propio y no opera sobre `public`. No ejecutes migraciones destructivas en esquemas compartidos. Dirige cachés, compilación y registros a ubicaciones aisladas cuando la comprobación sea de solo lectura.
 
 Ejecuta la suite y el build tras cambios relevantes y las auditorías de dependencias cuando la consulta externa esté autorizada. Para Livewire registra renderizado y build. Para autenticación comprueba registro, inicio y cierre de sesión y el acceso al pedido. Prueba también SKU duplicado, devolución ante error, confirmación repetida y conservación de historial de pedidos al retirar productos. En PostgreSQL usa conexiones independientes y verifica que ambas compitan por la última unidad.
 
@@ -22,11 +22,23 @@ git diff --cached --check
 | Cambio del PR | Controles que corresponden |
 | --- | --- |
 | Documentación | `git diff --check` y verificación de enlaces, comandos y referencias. |
-| PHP, backend o datos | PHPUnit completo en SQLite aislado y Pint. Añade pruebas del comportamiento modificado. Para migraciones, comprueba reversión y reaplicación en SQLite aislado. Para seeders, usa datos de prueba y demuestra idempotencia. |
+| PHP, backend o datos | PHPUnit completo en SQLite aislado y Pint. Para T04/P08 ejecuta además la suite dirigida en PostgreSQL `kicf_development` mediante el ejecutor aislado. Añade pruebas del comportamiento modificado. Para migraciones, comprueba reversión y reaplicación en el motor correspondiente. Para seeders, usa datos de prueba y demuestra idempotencia. |
 | Blade, Livewire, CSS o JavaScript | Build aislado. Verifica el flujo afectado con teclado y en móvil cuando cambie la interfaz. Si hay PHP o Livewire, ejecuta además PHPUnit y Pint. |
 | Dependencias de Composer o npm | Validación de Composer y plataforma para cambios PHP. Ejecuta el build y la regresión afectados. Las auditorías externas requieren autorización. |
 | Autenticación, administración o carrito | Verifica permisos con invitado, cliente y admin según el flujo. Para carrito y pedidos, prueba cantidades inválidas, límites de stock y rollback. |
 | PostgreSQL, CI o sincronización | Ejecuta los escenarios de T13/P15 o T14/P16 en el entorno de pruebas definido por esas tareas. Registra los comandos de la suite, el enlace del pipeline o los SHA comparados. Si falta el destino aprobado, registra NO VERIFICADO. |
+
+## Ejecutar pruebas de T04/P08 en PostgreSQL
+
+Desde la raíz del proyecto y con la conexión local de `.env` dirigida a `kicf_development`, ejecuta:
+
+```powershell
+php tests/run-postgres-tests.php
+```
+
+El ejecutor carga `.env`, confirma PDO PostgreSQL y el nombre exacto de la base sin imprimir credenciales, crea un esquema aleatorio `ecomerce_test_<12 hex>`, y ejecuta `CustomUserTest`, `StoreAuthenticationTest` y `StoreNavigationTest` con `phpunit.pgsql.xml`. El `search_path` de PHPUnit se limita al esquema temporal; el `TestCase` rechaza la ejecución si no coincide con la base y el esquema esperados. Al terminar —también ante fallos de PHPUnit— elimina únicamente el esquema creado por esa ejecución. No copia `.env`, no modifica `public` y no ejecuta `migrate:fresh` sobre un esquema compartido.
+
+Resultado esperado: las pruebas terminan con código 0 y la salida incluye la eliminación del esquema temporal. Para aislar la prueba de persistencia del usuario, ejecuta `php tests/run-postgres-tests.php --filter CustomUserTest`. La configuración de PHPUnit estándar y el bloque SQLite de abajo permanecen disponibles para la regresión complementaria; sus resultados no se contabilizan como PostgreSQL.
 
 ## Ejecutar PHPUnit en SQLite aislado
 
@@ -104,13 +116,13 @@ Para diagnosticar T02/P06 en particular, después de la misma verificación pued
 
 La [prueba CustomUserTest](../tests/Feature/CustomUserTest.php) admite un nombre y un correo sintéticos por variables de la terminal. Si los omites, usa un nombre de prueba y genera un correo único. La contraseña se genera al ejecutar y se descarta con la conexión en memoria.
 
-En la terminal preparada con el bloque de [SQLite aislado](#ejecutar-phpunit-en-sqlite-aislado), pasa los datos antes de ejecutar la prueba. Cambia el nombre o el correo para repetirla con un caso nuevo.
+Para la comprobación complementaria en SQLite, usa la terminal preparada con el bloque de [SQLite aislado](#ejecutar-phpunit-en-sqlite-aislado). Para evidencia PostgreSQL de T04/P08, el ejecutor crea su esquema temporal y la prueba genera un correo sintético único por defecto. Cambia el nombre o el correo para repetir la prueba con un caso nuevo.
 
 ```powershell
 $env:ECOMERCE_TEST_USER_NAME = 'Cliente QA 2026'
 $env:ECOMERCE_TEST_USER_EMAIL = 'cliente.qa.2026@example.test'
-$pruebaUsuario = Join-Path $proof 'custom-user-phpunit.txt'
-php vendor/bin/phpunit --do-not-cache-result --filter CustomUserTest |
+$pruebaUsuario = Join-Path ([IO.Path]::GetTempPath()) ('ecomerce-custom-user-' + [guid]::NewGuid() + '.txt')
+php tests/run-postgres-tests.php --filter CustomUserTest |
     Tee-Object -FilePath $pruebaUsuario
 $codigoUsuario = $LASTEXITCODE
 "PHPUnit exit=$codigoUsuario"
@@ -132,7 +144,7 @@ python scripts/export_kicf_catalog.py --check $excel database/data/kicf-catalog.
 
 El resultado esperado es código 0 y 20 SKU, de `PAP001` a `PAP020`. Para regenerar el JSON a partir del Excel verificado, ejecuta el mismo comando sin `--check` y revisa el diff. La regeneración escribe solo el JSON.
 
-Después de verificar SQLite en memoria, ejecuta:
+Para la regresión SQLite complementaria, después de verificar SQLite en memoria, ejecuta:
 
 ```powershell
 php vendor/bin/phpunit --do-not-cache-result --filter KicfCatalogSeederTest
@@ -160,7 +172,7 @@ $salida = Join-Path ([IO.Path]::GetTempPath()) ('ecomerce-vite-' + [guid]::NewGu
 npm.cmd run build -- --outDir "$salida" --configLoader runner
 ```
 
-Para CI, enlaza la ejecución del mismo SHA probado. Para PostgreSQL, registra el comando y la conexión efectiva de la suite de T13/P15 antes de operaciones con escritura. Una ejecución en SQLite acredita únicamente la regresión de ese motor.
+Para CI, enlaza la ejecución del mismo SHA probado. Para T04/P08 registra el comando y la conexión efectiva de PostgreSQL antes de las pruebas; el ejecutor registra la base y el esquema efímero, sin credenciales. Una ejecución en SQLite acredita únicamente la regresión de ese motor.
 
 ### T12/P03 · Livewire, Blade y Tailwind
 
