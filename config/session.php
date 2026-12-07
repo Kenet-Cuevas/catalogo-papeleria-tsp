@@ -4,6 +4,8 @@ use Illuminate\Support\Str;
 
 return [
 
+    'block_store' => env('SESSION_BLOCK_STORE', 'file'),
+
     /*
     |--------------------------------------------------------------------------
     | Default Session Driver

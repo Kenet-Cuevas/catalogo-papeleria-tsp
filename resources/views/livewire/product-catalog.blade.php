@@ -97,6 +97,13 @@
                                 <p class="font-semibold tabular-nums">$ {{ number_format($product->price_cop, 0, ',', '.') }} <span class="text-xs">COP</span></p>
                                 <x-product-stock :stock="$product->stock" />
                             </div>
+                            @if ($product->stock > 0)
+                                <form method="POST" action="{{ route('cart.add', $product) }}" class="mt-3 flex flex-wrap items-center gap-2">
+                                    @csrf
+                                    <label>Cantidad <input type="number" name="quantity" min="1" required value="1" aria-label="Cantidad de {{ $product->name }}" class="w-16 rounded border p-2"></label>
+                                    <button class="min-h-11 rounded-lg bg-pine px-3 font-semibold text-white">Agregar al carrito</button>
+                                </form>
+                            @endif
                         </div>
                     </article>
                 </li>

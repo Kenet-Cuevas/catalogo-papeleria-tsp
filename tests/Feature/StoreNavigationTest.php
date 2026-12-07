@@ -23,7 +23,7 @@ class StoreNavigationTest extends TestCase
             ->assertSeeHtml('href="'.route('catalog.index').'"')
             ->assertSeeHtml('href="'.route('demo.livewire').'"')
             ->assertSeeInOrder([route('home'), 'aria-current="page"', 'Inicio'], false)
-            ->assertDontSee('Carrito')
+            ->assertSeeHtml('href="'.route('cart.show').'"')
             ->assertSeeHtml('href="'.route('login').'"')
             ->assertSeeHtml('href="'.route('register').'"')
             ->assertDontSee('Cerrar sesión')

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CartController;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,14 @@ Route::middleware('guest')->group(function () {
 Route::post('/cerrar-sesion', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::view('/catalogo', 'catalog.index')->name('catalog.index');
+
+Route::prefix('carrito')->name('cart.')->controller(CartController::class)->group(function () {
+    Route::get('/', 'show')->name('show');
+    Route::post('/productos/{product}', 'add')->block()->name('add');
+    Route::patch('/productos/{product}', 'update')->block()->name('update');
+    Route::delete('/productos/{id}', 'remove')->whereNumber('id')->block()->name('remove');
+    Route::post('/confirmar', 'confirm')->middleware('auth')->block()->name('confirm');
+});
 Route::view('/creditos-imagenes', 'catalog.image-credits')->name('images.credits');
 
 Route::get('/catalogo/{product:sku}', function (Product $product) {
