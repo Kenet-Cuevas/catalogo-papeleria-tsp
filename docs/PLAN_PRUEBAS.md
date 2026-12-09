@@ -269,4 +269,16 @@ A 390 × 844 px, comprueba que la foto y el nombre del primer producto estén vi
 
 ## Evidencias
 
+### R08 · Administración de productos · 8 de diciembre de 2026
+
+**Pruebas manuales en localhost.** Kenet creó y retiró `TEST-CP16` como administrador (CP16). Al abrir `/admin/productos` con su cuenta de cliente recibió HTTP 403 (CP17). Ambos casos cumplieron.
+
+Rama local `feat/R08-administracion-productos` desde `entrega/main` en `5da18db`. La migración añade `users.is_admin` con valor inicial falso. El registro público conserva el rol de cliente. La ruta `admin.products.index` y las operaciones de alta y retirada exigen autenticación y el permiso `manage-products`. La retirada usa la eliminación lógica de productos y conserva las líneas de pedido existentes.
+
+| Control | Ejecución | Resultado esperado y obtenido |
+| --- | --- | --- |
+| CP16 y CP17 | `php vendor/bin/phpunit tests/Feature/ProductAdminTest.php --do-not-cache-result` con SQLite en memoria | APROBADO. Dos pruebas y 39 aserciones. El administrador creó, visualizó, compró y retiró el temporal. Su ficha devolvió 404 y la línea conservó SKU, nombre, precio y cantidad. Los 20 SKU iniciales siguieron activos. Un cliente recibió 403 en GET, POST y DELETE. |
+| Suite completa | `php vendor/bin/phpunit --do-not-cache-result` con SQLite en memoria | APROBADO. 71 pruebas y 1917 aserciones, salida 0. La primera ejecución reveló que la prueba de reversión del catálogo suponía que su migración era la última. Ahora selecciona el lote y la ruta de esa migración. |
+| Navegación y demo | Inicio → Administración con Tab y Enter en Edge a 360 px | APROBADO. Panel activo, documento de 360 px y acceso autenticado HTTP 200 en la copia SQLite local. |
+
 Registra para cada control el comando o script, resultado esperado, resultado obtenido, código de salida, entorno, fecha, SHA probado y enlace de evidencia. Verifica que los logs y capturas que compartas estén libres de credenciales, datos locales y rutas personales. Usa APROBADO, FALLIDO o NO VERIFICADO. Si un control no aplica, registra el motivo. Vincula cada fallo a su tarea y entrega el relevo a A0. Una ejecución SQLite no acredita concurrencia PostgreSQL y los resultados de la validación inicial corresponden a su propia fecha.

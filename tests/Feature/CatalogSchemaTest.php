@@ -131,7 +131,8 @@ class CatalogSchemaTest extends TestCase
         $order = Order::create(['user_id' => $user->id]);
         $order->items()->create($this->itemAttributes($product));
 
-        $this->artisan('migrate:rollback', ['--step' => 1, '--path' => [self::MIGRATION]])->assertSuccessful();
+        $batch = DB::table('migrations')->where('migration', basename(self::MIGRATION, '.php'))->value('batch');
+        $this->artisan('migrate:rollback', ['--batch' => $batch, '--path' => [self::MIGRATION]])->assertSuccessful();
 
         $catalogTables = ['categories', 'products', 'orders', 'order_items'];
         foreach ($catalogTables as $table) {
