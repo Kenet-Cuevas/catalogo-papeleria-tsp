@@ -4,6 +4,9 @@
     if (app()->environment(['local', 'testing'])) {
         $links['demo.livewire'] = 'Demo Livewire';
     }
+    if (auth()->user()?->can('manage-products')) {
+        $links['admin.products.index'] = 'Administración';
+    }
     if (auth()->guest()) {
         $links['login'] = 'Iniciar sesión';
         $links['register'] = 'Crear cuenta';
